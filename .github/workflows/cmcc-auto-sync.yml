@@ -1,0 +1,42 @@
+name: 中国移动签到 QX → Loon 自动同步
+
+on:
+  push:
+    paths:
+      - 'cmcc_sync.py'
+      - '.github/workflows/cmcc-auto-sync.yml'
+  schedule:
+    # UTC 时间，每 20 分钟检查一次上游；GitHub Actions 定时可能有几分钟延迟
+    - cron: '*/20 * * * *'
+  workflow_dispatch: # 支持在 Actions 页面手动点运行
+
+permissions:
+  contents: write # 允许自动提交更新后的脚本与订阅文件
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Node（用于 JS 语法校验）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 拉取上游并转换
+        run: python3 cmcc_sync.py
+
+      - name: 有变化则自动提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -n "$(git ls-files --others --exclude-standard cmcc_loon.js cmcc.list)" ] || ! git diff --quiet -- cmcc_loon.js cmcc.list; then
+            git add cmcc_loon.js cmcc.list
+            git commit -m "chore: 自动同步中国移动签到 QX 脚本 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+            echo "已提交更新"
+          else
+            echo "无变更"
+          fi
