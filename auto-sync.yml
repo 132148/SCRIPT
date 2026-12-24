@@ -1,0 +1,42 @@
+name: 特来电 QX → Loon 自动同步
+
+on:
+  schedule:
+    # UTC 时间，每 30 分钟检查一次上游；GitHub Actions 定时可能有几分钟延迟
+    - cron: '*/30 * * * *'
+  workflow_dispatch:   # 支持在 Actions 页面手动点运行
+
+permissions:
+  contents: write      # 允许自动提交更新后的脚本与订阅文件
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 配置 Node（用于 JS 语法校验）
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 拉取上游并转换
+        run: python3 sync.py
+
+      - name: 有变化则自动提交
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet || ! git diff --cached --quiet || [ -n "$(git ls-files --others --exclude-standard)" ]; then
+            git add teld_loon.js scripts.list
+            if git diff --cached --quiet; then
+              echo "无实质变更，跳过提交"
+            else
+              git commit -m "chore: 自动同步上游 QX 脚本 $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+              git push
+              echo "已提交更新"
+            fi
+          else
+            echo "无变更"
+          fi
