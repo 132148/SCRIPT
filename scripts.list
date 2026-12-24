@@ -1,4 +1,4 @@
 # 特来电签到 —— Loon 远程脚本订阅（自动生成，随上游更新）
 # 上游更新: 2026-12-24 | @Version: 1.0.0
-request if ${url} ~= /^https:\/\/sgi\.teld\.(?:cn|cc)\/api\/[Ii]nvoke/ then script("https://raw.githubusercontent.com/你的用户名/仓库名/main/teld_loon.js") with tag="特来电CK捕获"
-cron "25 8 * * *" then script("https://raw.githubusercontent.com/你的用户名/仓库名/main/teld_loon.js") with tag="特来电签到与CK刷新", timeout=300
+request if ${url} ~= /^https:\/\/sgi\.teld\.(?:cn|cc)\/api\/[Ii]nvoke/ then script("https://raw.githubusercontent.com/132148/SCRIPT/main/teld_loon.js") with tag="特来电CK捕获"
+cron "25 8 * * *" then script("https://raw.githubusercontent.com/132148/SCRIPT/main/teld_loon.js") with tag="特来电签到与CK刷新", timeout=300
