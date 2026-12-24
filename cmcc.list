@@ -1,0 +1,11 @@
+# 中国移动签到 —— Loon 远程脚本订阅（自动生成，随上游更新）
+# 上游更新: 2026-12-23 | @Version: 1.0.1
+# MITM hostname = wx.10086.cn, client.app.coc.10086.cn
+
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\// then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-活动CK"
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\// then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-登录凭证"
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/ then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-App登录请求", requires_body=true
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/ then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-App登录响应", requires_body=true
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/ then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-自动登录请求", requires_body=true
+response if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/ then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到-自动登录响应", requires_body=true
+cron "5 8 * * *" then script("https://raw.githubusercontent.com/132148/SCRIPT/main/cmcc_loon.js") with tag="中国移动签到", timeout=300
